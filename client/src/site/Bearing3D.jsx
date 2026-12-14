@@ -88,9 +88,9 @@ export function Bearing3D({ theme = "dark", explode = 0, callouts = [], classNam
       {state !== "ready" && <BearingDrawing />}
       {state !== "fallback" &&
         callouts.map((c, i) => (
-          <span key={c.part} ref={(el) => (labelRefs.current[i] = el)} className="bearing3d__callout" style={{ opacity: 0 }}>
+          <span key={c.part} ref={(el) => (labelRefs.current[i] = el)} className={`bearing3d__callout ${c.side === "left" ? "is-left" : ""}`} style={{ opacity: 0 }}>
             <i />
-            {c.label}
+            <span>{c.label}</span>
           </span>
         ))}
     </div>

@@ -126,7 +126,8 @@ export function LandingPage() {
   const [simTicks, setSimTicks] = useState(494);
 
   const heroRef = useRef(null);
-  const explode = useScrollFraction(heroRef, 0.45);
+  // starts fully exploded at the top of the page and assembles as you scroll
+  const explode = 1 - useScrollFraction(heroRef, 0.45);
   const flowRef = useRef(null);
   const flowP = useScrollFraction(flowRef, 0.85);
 
@@ -283,11 +284,11 @@ export function LandingPage() {
               theme={theme}
               explode={explode}
               callouts={[
-                { part: "outer", label: s.callouts.outer, minExplode: 0 },
-                { part: "bore", label: s.callouts.bore, minExplode: 0.05 },
-                { part: "seal", label: s.callouts.seal, minExplode: 0.25 },
-                { part: "ball", label: s.callouts.ball, minExplode: 0.35 },
-                { part: "cage", label: s.callouts.cage, minExplode: 0.5 },
+                { part: "seal", label: s.callouts.seal, side: "right", minExplode: 0.45 },
+                { part: "outer", label: s.callouts.outer, side: "right", minExplode: 0.2 },
+                { part: "cage", label: s.callouts.cage, side: "right", minExplode: 0.6 },
+                { part: "ball", label: s.callouts.ball, side: "left", minExplode: 0.35 },
+                { part: "bore", label: s.callouts.bore, side: "left", minExplode: 0.2 },
               ]}
             />
             <div className="sx-stage-caption">
@@ -328,13 +329,32 @@ export function LandingPage() {
                 return (
                   <li key={c.title} className={`sx-step ${i <= activeStep ? "is-on" : ""}`}>
                     <span className="sx-step__num">{String(i + 1).padStart(2, "0")}</span>
-                    <div className="sx-step__card">
-                      <span className="sx-step__icon">
-                        <Icon size={18} />
-                      </span>
-                      <h3>{c.title}</h3>
-                      <p>{c.desc}</p>
-                    </div>
+                    <article className="sx-job">
+                      <div className="sx-job__stub" aria-hidden="true">
+                        <span className="sx-job__icon">
+                          <Icon size={18} />
+                        </span>
+                        <span className="sx-job__vert mono">{s.jobCard}</span>
+                      </div>
+                      <div className="sx-job__body">
+                        <span className="sx-job__ghost" aria-hidden="true">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <header className="sx-job__meta mono">
+                          <span>
+                            {s.jobStep} {String(i + 1).padStart(2, "0")} / {String(t.workflow.cards.length).padStart(2, "0")}
+                          </span>
+                          <span className="sx-job__state">{i < activeStep ? s.jobDone : i === activeStep ? s.jobNow : s.jobNext}</span>
+                        </header>
+                        <h3>{c.title}</h3>
+                        <p>{c.desc}</p>
+                        <span className="sx-job__bar" aria-hidden="true">
+                          {t.workflow.cards.map((_, k) => (
+                            <i key={k} className={k <= i ? "is-on" : ""} />
+                          ))}
+                        </span>
+                      </div>
+                    </article>
                   </li>
                 );
               })}

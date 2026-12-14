@@ -64,6 +64,7 @@ export function CityProvider({ children }) {
       preset: (name) => engineRef.current?.preset(name),
       zoomIn: () => engineRef.current?.zoomBy(1 / 1.35),
       zoomOut: () => engineRef.current?.zoomBy(1.35),
+      highlight: (id) => engineRef.current?.highlightUnit?.(id),
     }),
     []
   );

@@ -1095,7 +1095,7 @@ export class CityEngine {
     return a.type === b.type && a.id === b.id && a.index === b.index;
   }
 
-  _setHover(hit, fromLabel = false) {
+  _setHover(hit, fromLabel = false, notify = true) {
     if (this._sameHover(hit, this.hover)) return;
     this.hover = hit;
     // building highlight
@@ -1113,7 +1113,12 @@ export class CityEngine {
     this.hoverWardId = wardId || null;
     this._refreshWardVisuals();
     this.renderer.domElement.style.cursor = hit && hit.type !== "ward" ? "pointer" : hit ? "crosshair" : "";
-    this.opts.onHover?.(hit ? { ...hit, wardId, fromLabel } : null);
+    if (notify) this.opts.onHover?.(hit ? { ...hit, wardId, fromLabel } : null);
+  }
+
+  /** Emphasise a unit's marker from outside the canvas (e.g. hovering it in a list). */
+  highlightUnit(id) {
+    this._setHover(id && this.unitMeshes.has(id) ? { type: "unit", id } : null, true, false);
   }
 
   setSelection(sel) {

@@ -128,16 +128,13 @@ export class BearingScene {
     }
     bearing.add(this.outer, this.inner, this.sealF, this.sealB, this.ballRing, this.cage);
 
-    // callout anchors that move with their parts
-    this.anchors = {
-      outer: this._anchor(this.outer, [26, 0, 0]),
-      bore: this._anchor(this.inner, [-12.5, 0, 0]),
-      seal: this._anchor(this.sealF, [0, 0, -21]),
-      ball: this._anchor(this.balls[2], [0, BALL_R, 0]),
-      cage: this._anchor(this.cage, [0, 2.7, 20]),
-      width: this._anchor(this.outer, [24, 7.5, -10]),
-    };
-
+    // Callout anchors live on the (non-spinning) bearing group; _render keeps them on their parts.
+    this.anchors = {};
+    ["outer", "bore", "seal", "ball", "cage"].forEach((k) => {
+      const o = new THREE.Object3D();
+      bearing.add(o);
+      this.anchors[k] = o;
+    });
     this.pivot = new THREE.Group();
     this.pivot.add(bearing);
     bearing.rotation.x = Math.PI / 3.1; // tilt the axis towards the viewer
@@ -230,6 +227,11 @@ export class BearingScene {
     this.ballRing.position.y = 2.5 * k;
     this.inner.position.y = -10 * k;
     this.outer.position.y = -1.5 * k;
+    this.anchors.seal.position.set(0, this.sealF.position.y, -21.7);
+    this.anchors.outer.position.set(26, this.outer.position.y, 0);
+    this.anchors.bore.position.set(-12.5, this.inner.position.y, 0);
+    this.anchors.ball.position.set(-PITCH_R, this.ballRing.position.y, 0);
+    this.anchors.cage.position.set(0, this.cage.position.y + 3, PITCH_R);
 
     if (!this.reduced) {
       const w = 1.4; // inner race angular speed (rad/s)
@@ -250,16 +252,33 @@ export class BearingScene {
 
   _placeCallouts(k) {
     const v = new THREE.Vector3();
-    this.callouts.forEach(({ el, part, minExplode = 0 }) => {
-      const a = this.anchors[part];
-      if (!el || !a) return;
+    const placed = { left: [], right: [] };
+    this.callouts.forEach((c) => {
+      const a = this.anchors[c.part];
+      if (!c.el || !a) return;
       a.getWorldPosition(v);
       v.project(this.camera);
       const x = ((v.x + 1) / 2) * this.width;
       const y = ((1 - v.y) / 2) * this.height;
-      const vis = Math.max(0, Math.min(1, (k - minExplode) / 0.25));
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      el.style.opacity = String(vis);
+      const vis = Math.max(0, Math.min(1, (k - (c.minExplode || 0)) / 0.2));
+      placed[c.side === "left" ? "left" : "right"].push({ c, x, y, vis });
+    });
+    // keep labels on the same side at least GAP px apart vertically
+    const GAP = 30;
+    Object.values(placed).forEach((list) => {
+      list.sort((p, q) => p.y - q.y);
+      for (let i = 1; i < list.length; i++) {
+        if (list[i].y - list[i - 1].y < GAP) list[i].y = list[i - 1].y + GAP;
+      }
+      list.forEach(({ c, x, y, vis }) => {
+        // flip a label to the other side of its leader when it would run off the stage
+        const w = c.el.offsetWidth || 0;
+        const wantLeft = c.side === "left";
+        const left = wantLeft ? x - w > 4 : x + w > this.width - 4;
+        c.el.classList.toggle("is-left", left);
+        c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        c.el.style.opacity = String(vis);
+      });
     });
   }
 

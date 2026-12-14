@@ -70,12 +70,10 @@
   overflow-x: clip;
   transition: background-color 0.5s var(--s-ease), color 0.5s var(--s-ease);
 }
-.sx *,
-.sx-auth * {
+:where(.sx, .sx-auth) :where(*) {
   box-sizing: border-box;
 }
-.sx button,
-.sx-auth button {
+:where(.sx, .sx-auth) :where(button) {
   font: inherit;
   color: inherit;
 }
@@ -450,10 +448,10 @@
 .sx-h1 {
   margin: 22px 0 18px;
   font-family: var(--s-display);
-  font-size: clamp(2.6rem, 6.2vw, 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  font-size: clamp(2.3rem, 4.9vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 500;
 }
 .sx-line {
   display: block;
@@ -473,6 +471,7 @@
   }
 }
 .sx-line--accent {
+  font-weight: 600;
   background: linear-gradient(92deg, var(--s-accent) 10%, var(--s-accent-2) 50%, var(--s-cyan) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -481,10 +480,10 @@
 .sx-h2 {
   margin: 14px 0 12px;
   font-family: var(--s-display);
-  font-size: clamp(1.9rem, 3.8vw, 3.1rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 .sx-draft {
   /* drafting underline drawn in when revealed */
@@ -751,6 +750,18 @@
   background: var(--s-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--s-accent) 30%, transparent);
 }
+.bearing3d__callout span {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--s-glass);
+  border: 1px solid var(--s-border);
+  backdrop-filter: blur(6px);
+}
+.bearing3d__callout.is-left {
+  flex-direction: row-reverse;
+  translate: -100% 0;
+  padding: 5px 0 5px 10px;
+}
 .bearing3d__callout {
   text-shadow: 0 1px 8px var(--s-bg), 0 0 2px var(--s-bg);
 }
@@ -846,7 +857,7 @@
 }
 .sx-step {
   position: relative;
-  min-height: 140px;
+  min-height: 130px;
 }
 .sx-step__num {
   position: absolute;
@@ -872,42 +883,133 @@
   transform: rotate(-8deg) scale(1.06);
   box-shadow: 0 10px 24px -10px rgba(245, 158, 11, 0.8);
 }
-.sx-step__card {
-  padding: 22px 24px;
-  border-radius: var(--s-radius);
+/* job card: a workshop ticket with a tear-off stub */
+.sx-job {
+  --notch: 9px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  border-radius: 16px;
+  background: var(--s-surface);
   border: 1px solid var(--s-border);
-  background: var(--s-glass);
-  backdrop-filter: blur(8px);
+  /* half-circle notches where the stub is perforated */
+  -webkit-mask: radial-gradient(circle var(--notch) at 58px 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 58px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle var(--notch) at 58px 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 58px 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
   opacity: 0.55;
-  transform: translateX(12px);
-  transition: all 0.6s var(--s-ease);
+  transform: translateX(14px) rotate(0.6deg);
+  transition: opacity 0.6s var(--s-ease), transform 0.6s var(--s-ease), filter 0.6s;
+  filter: drop-shadow(0 0 0 transparent);
 }
-.sx-step.is-on .sx-step__card {
+.sx-step.is-on .sx-job {
   opacity: 1;
   transform: none;
-  border-color: var(--s-border-2);
-  box-shadow: var(--s-shadow);
+  filter: drop-shadow(0 18px 28px rgba(8, 15, 32, 0.22));
 }
-.sx-step__icon {
-  display: inline-grid;
+.sx-job__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 0;
+  border-right: 2px dashed var(--s-border-2);
+  background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--s-grid-strong) 7px 8px), var(--s-surface-2);
+  border-radius: 16px 0 0 16px;
+}
+.sx-step.is-on .sx-job__stub {
+  background: repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0, 0, 0, 0.08) 7px 8px), var(--s-accent);
+  border-right-color: rgba(0, 0, 0, 0.25);
+}
+.sx-job__icon {
+  display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--s-accent) 16%, transparent);
+  background: var(--s-surface);
   color: var(--s-accent-ink);
+  box-shadow: 0 2px 0 var(--s-border-2);
 }
-.sx-step h3 {
-  margin: 12px 0 6px;
+.sx-job__vert {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--s-muted);
+}
+.sx-step.is-on .sx-job__vert {
+  color: var(--s-on-accent);
+}
+.sx-job__body {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 20px 16px 22px;
+}
+.sx-job__ghost {
+  position: absolute;
+  right: 10px;
+  bottom: -26px;
+  font: 700 6.5rem/1 var(--s-display);
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--s-border-2);
+  pointer-events: none;
+  transition: -webkit-text-stroke-color 0.6s;
+}
+.sx-step.is-on .sx-job__ghost {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--s-accent) 45%, transparent);
+}
+.sx-job__meta {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--s-border-2);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--s-muted);
+}
+.sx-job__state {
+  color: var(--s-muted);
+}
+.sx-step.is-on .sx-job__state {
+  color: var(--s-green);
+}
+.sx-job h3 {
+  position: relative;
+  margin: 10px 0 4px;
   font-family: var(--s-display);
-  font-size: 1.25rem;
+  font-size: 1.18rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
-.sx-step p {
+.sx-job p {
+  position: relative;
   margin: 0;
+  max-width: 34ch;
   color: var(--s-text-2);
-  line-height: 1.6;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.sx-job__bar {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+.sx-job__bar i {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--s-border-2);
+}
+.sx-job__bar i.is-on {
+  background: var(--s-accent);
 }
 .sx-sim-wrap {
   position: sticky;

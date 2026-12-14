@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   Building2,
+  ChevronRight,
   Expand,
   ExternalLink,
   FlaskConical,
@@ -16,13 +17,14 @@ import {
   Radar,
   RotateCcw,
   Satellite,
+  SlidersHorizontal,
   Square,
   Store,
   Sun,
   X,
 } from "lucide-react";
 import { useApp } from "../context/useApp";
-import { CLUSTERS, ENTITY_COLORS, STATUS_COLORS, buildLandingNetwork } from "../lib/nagpur";
+import { CLUSTERS, buildLandingNetwork } from "../lib/nagpur";
 import { DEFAULT_LAYERS } from "./map/defaults";
 import { SchematicMap } from "./SchematicMap";
 import "./landing-map.css";
@@ -78,7 +80,7 @@ export function NagpurNetworkMap({ siteTheme = "dark" }) {
   }
   const [imagery, setImagery] = useState("street");
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
-  const [legendOpen, setLegendOpen] = useState(false);
+  const [railOpen, setRailOpen] = useState(() => (typeof window === "undefined" ? true : window.innerWidth > 700));
   const [fullscreen, setFullscreen] = useState(false);
   const [engineState, setEngineState] = useState(null);
   useEffect(() => {
@@ -386,116 +388,96 @@ export function NagpurNetworkMap({ siteTheme = "dark" }) {
           )}
         </aside>
 
-        {/* toolbar */}
-        <div className="lnm-tools" role="toolbar" aria-label={L.controls}>
-          <div className="lnm-tool-group">
-            <button type="button" onClick={() => e?.zoomIn()} disabled={!e} aria-label={L.zoomIn} title={L.zoomIn}>
-              <Plus size={16} />
-            </button>
-            <button type="button" onClick={() => e?.zoomOut()} disabled={!e} aria-label={L.zoomOut} title={L.zoomOut}>
-              <Minus size={16} />
-            </button>
-            <button type="button" onClick={() => e?.preset("reset")} disabled={!e} aria-label={L.reset} title={L.reset}>
-              <RotateCcw size={15} />
-            </button>
-          </div>
-          <div className="lnm-tool-group">
-            <button
-              type="button"
-              onClick={() => {
-                const m = mode === "3d" ? "2d" : "3d";
-                setMode(m);
-                e?.setMode(m);
-              }}
-              disabled={!e}
-              aria-label={mode === "3d" ? L.to2d : L.to3d}
-              title={mode === "3d" ? L.to2d : L.to3d}
-            >
-              {mode === "3d" ? <Box size={16} /> : <Square size={15} />}
-              <i>{mode.toUpperCase()}</i>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const v = imagery === "street" ? "satellite" : "street";
-                setImagery(v);
-                e?.setImagery(v);
-              }}
-              disabled={!e || offline}
-              aria-label={imagery === "street" ? L.satellite : L.street}
-              title={imagery === "street" ? L.satellite : L.street}
-            >
-              {imagery === "street" ? <Satellite size={16} /> : <MapIcon size={16} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const v = theme === "night" ? "day" : "night";
-                setTheme(v);
-              }}
-              disabled={!e}
-              aria-label={theme === "night" ? L.day : L.night}
-              title={theme === "night" ? L.day : L.night}
-            >
-              {theme === "night" ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-            <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? L.exitFullscreen : L.fullscreen} title={fullscreen ? L.exitFullscreen : L.fullscreen}>
-              {fullscreen ? <Minimize size={15} /> : <Expand size={15} />}
-            </button>
-          </div>
-        </div>
-
-        {/* bottom controls */}
-        <div className="lnm-bottom">
-          <div className="lnm-views" role="group" aria-label={L.views}>
-            {["cluster", "network", "unit", "city"].map((k) => (
-              <button key={k} type="button" disabled={!e} onClick={() => e?.preset(k)}>
-                {L.view[k]}
-              </button>
-            ))}
-          </div>
-          <div className="lnm-layers" role="group" aria-label={L.layers}>
-            <Layers size={14} aria-hidden="true" />
-            {[
-              ["buildings", L.layer.buildings, true],
-              ["zones", L.layer.zones, true],
-              ["links", L.layer.links, false],
-              ["heatPoi", L.layer.heatPoi, true],
-              ["heatParts", L.layer.heatParts, false],
-            ].map(([k, label, needsTiles]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={Boolean(layers[k])}
-                className={layers[k] ? "is-on" : ""}
-                disabled={!e || (needsTiles && offline)}
-                onClick={() => setLayer(k, !layers[k])}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={`lnm-legend ${legendOpen ? "is-open" : ""}`}>
-          <button type="button" onClick={() => setLegendOpen((v) => !v)} aria-expanded={legendOpen}>
-            {L.legend}
+        {/* side control rail: views, layers and map tools in one place */}
+        <div className={`lnm-rail ${railOpen ? "" : "is-collapsed"}`} role="toolbar" aria-label={L.controls}>
+          <button type="button" className="lnm-rail__toggle" onClick={() => setRailOpen((v) => !v)} aria-expanded={railOpen} aria-label={L.controls} title={L.controls}>
+            {railOpen ? <ChevronRight size={16} /> : <SlidersHorizontal size={16} />}
           </button>
-          {legendOpen && (
-            <div>
-              <ul>
-                <li><span style={{ background: ENTITY_COLORS.factory }} />{L.kind.factory}</li>
-                <li><span style={{ background: ENTITY_COLORS.dealer }} />{L.kind.dealer}</li>
-                <li><span style={{ background: ENTITY_COLORS.supplier }} />{L.kind.supplier}</li>
-                <li><span style={{ background: ENTITY_COLORS.closed }} />{L.closed}</li>
-                <li><i style={{ background: STATUS_COLORS.Sent }} />{L.legendWave}</li>
-                <li><i style={{ background: STATUS_COLORS.loanIn }} />{L.legendLoan}</li>
-                <li><i style={{ background: STATUS_COLORS.matched }} />{L.legendMatch}</li>
-                <li><em />{L.legendZone}</li>
-              </ul>
-              <p>{L.legendNote}</p>
+          <div className="lnm-rail__body">
+            <div className="lnm-rail__sec" role="group" aria-label={L.views}>
+              <span className="lnm-rail__title">{L.views}</span>
+              {["cluster", "network", "unit", "city"].map((k) => (
+                <button key={k} type="button" className="lnm-rail__item" disabled={!e} onClick={() => e?.preset(k)}>
+                  <Navigation size={13} aria-hidden="true" />
+                  {L.view[k]}
+                </button>
+              ))}
             </div>
-          )}
+            <div className="lnm-rail__sec" role="group" aria-label={L.layers}>
+              <span className="lnm-rail__title">
+                <Layers size={12} aria-hidden="true" /> {L.layers}
+              </span>
+              {[
+                ["buildings", L.layer.buildings, true],
+                ["zones", L.layer.zones, true],
+                ["links", L.layer.links, false],
+                ["heatPoi", L.layer.heatPoi, true],
+                ["heatParts", L.layer.heatParts, false],
+              ].map(([k, label, needsTiles]) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={Boolean(layers[k])}
+                  className={`lnm-rail__item lnm-rail__switch ${layers[k] ? "is-on" : ""}`}
+                  disabled={!e || (needsTiles && offline)}
+                  onClick={() => setLayer(k, !layers[k])}
+                >
+                  <span className="lnm-rail__knob" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="lnm-rail__tools">
+              <button type="button" onClick={() => e?.zoomIn()} disabled={!e} aria-label={L.zoomIn} title={L.zoomIn}>
+                <Plus size={15} />
+              </button>
+              <button type="button" onClick={() => e?.zoomOut()} disabled={!e} aria-label={L.zoomOut} title={L.zoomOut}>
+                <Minus size={15} />
+              </button>
+              <button type="button" onClick={() => e?.preset("reset")} disabled={!e} aria-label={L.reset} title={L.reset}>
+                <RotateCcw size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const m = mode === "3d" ? "2d" : "3d";
+                  setMode(m);
+                  e?.setMode(m);
+                }}
+                disabled={!e}
+                aria-label={mode === "3d" ? L.to2d : L.to3d}
+                title={mode === "3d" ? L.to2d : L.to3d}
+              >
+                {mode === "3d" ? <Box size={15} /> : <Square size={14} />}
+                <i>{mode.toUpperCase()}</i>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const v = imagery === "street" ? "satellite" : "street";
+                  setImagery(v);
+                  e?.setImagery(v);
+                }}
+                disabled={!e || offline}
+                aria-label={imagery === "street" ? L.satellite : L.street}
+                title={imagery === "street" ? L.satellite : L.street}
+              >
+                {imagery === "street" ? <Satellite size={15} /> : <MapIcon size={15} />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "night" ? "day" : "night")}
+                disabled={!e}
+                aria-label={theme === "night" ? L.day : L.night}
+                title={theme === "night" ? L.day : L.night}
+              >
+                {theme === "night" ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
+              <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? L.exitFullscreen : L.fullscreen} title={fullscreen ? L.exitFullscreen : L.fullscreen}>
+                {fullscreen ? <Minimize size={14} /> : <Expand size={14} />}
+              </button>
+            </div>
+          </div>
         </div>
 
         {hover && hover.type !== "unit" && (
