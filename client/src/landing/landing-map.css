@@ -80,7 +80,7 @@
 }
 .lnm-frame {
   position: relative;
-  height: clamp(520px, 74vh, 760px);
+  height: clamp(440px, 62vh, 600px);
   border-radius: 24px;
   overflow: hidden;
   background: var(--lnm-bg);

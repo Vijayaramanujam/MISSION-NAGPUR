@@ -1,4 +1,5 @@
 import { Crosshair, Globe2, LayoutGrid, Layers, Minus, Plus, Share2 } from "lucide-react";
+import { useState } from "react";
 import { useApp } from "../../context/useApp";
 import { useCity } from "../city/cityContext";
 
@@ -15,13 +16,25 @@ export function MapDock() {
   const d = t.dash;
   const { api, layer, setLayer, status, zoomHint } = useCity();
   const disabled = status !== "ready";
+  const [active, setActive] = useState("overview");
 
   return (
     <div className="map-rail">
       <div className="map-rail__group" role="group" aria-label={d.controls.viewpoints}>
         <span className="map-rail__title">{d.controls.viewpoints}</span>
         {PRESETS.map(([p, Icon]) => (
-          <button key={p} type="button" disabled={disabled} onClick={() => api.preset(p)} title={d.controls[p]}>
+          <button
+            key={p}
+            type="button"
+            disabled={disabled}
+            className={active === p ? "is-on" : ""}
+            aria-pressed={active === p}
+            onClick={() => {
+              setActive(p);
+              api.preset(p);
+            }}
+            title={d.controls[p]}
+          >
             <Icon size={16} />
             <span>{d.controls[p]}</span>
           </button>

@@ -52,19 +52,46 @@ function SectionHead({ eyebrow, title, sub, align = "left" }) {
   );
 }
 
-/** Cycles through part names with a vertical "split-flap" style swap. */
-function PartRotator({ words }) {
+/** A small terminal that replays one request: part typed, wave sent, pickup code issued. */
+function DispatchConsole({ parts, s }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % words.length), 2400);
+    const id = setInterval(() => setI((v) => (v + 1) % parts.length), 4600);
     return () => clearInterval(id);
-  }, [words.length]);
+  }, [parts.length]);
+  const part = parts[i];
   return (
-    <span className="sx-rotator" aria-live="polite">
-      <span key={i} className="sx-rotator__word">
-        {words[i]}
-      </span>
-    </span>
+    <div className="sx-console">
+      <div className="sx-console__bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <span className="mono">sparelink · dispatch</span>
+        <span className="sx-console__demo mono">{s.simNote}</span>
+      </div>
+      <p className="sr-only">
+        {s.consolePrompt} {part}. {s.consoleWave}. {s.consoleYes}.
+      </p>
+      <ol key={i} className="sx-console__body mono" aria-hidden="true">
+        <li className="sx-console__row sx-console__row--cmd" style={{ "--n": part.length + s.consolePrompt.length + 1 }}>
+          <b>$</b>
+          <span className="sx-console__type">
+            {s.consolePrompt} <em>{part}</em>
+          </span>
+        </li>
+        <li className="sx-console__row" style={{ "--t": "1.3s" }}>
+          <b className="is-wave">→</b> {s.consoleWave}
+          <span className="sx-console__dots">
+            <i />
+            <i />
+            <i />
+          </span>
+        </li>
+        <li className="sx-console__row" style={{ "--t": "2.5s" }}>
+          <b className="is-ok">✓</b> {s.consoleYes}
+        </li>
+      </ol>
+    </div>
   );
 }
 
@@ -236,20 +263,15 @@ export function LandingPage() {
             <span className="sx-kicker">
               <span className="sx-pulse" /> {s.heroKicker}
             </span>
-            <h1 className="sx-h1">
+            <h1 className="sx-h1x">
               <span className="sx-line" style={{ "--d": "80ms" }}>
-                {s.heroLead}
-              </span>
-              <span className="sx-line sx-line--accent" style={{ "--d": "200ms" }}>
-                {s.heroAccent}
-              </span>
-              <span className="sx-line" style={{ "--d": "320ms" }}>
-                {s.heroTail}
-              </span>
+                {s.heroTitleA}
+              </span>{" "}
+              <em className="sx-line" style={{ "--d": "220ms" }}>
+                {s.heroTitleB}
+              </em>
             </h1>
-            <p className="sx-rotline">
-              {s.rotatorPrefix} <PartRotator words={s.rotator} /> {s.rotatorSuffix}
-            </p>
+            <DispatchConsole parts={s.rotator} s={s} />
             <p className="sx-lede sx-lede--hero">{t.hero.subtitle}</p>
             <div className="sx-ctas">
               <button type="button" className="sx-btn sx-btn--primary sx-btn--lg" onClick={() => go("/signup")}>

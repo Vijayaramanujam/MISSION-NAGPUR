@@ -11,7 +11,7 @@ import { MiniBars, RingGauge, SectionHeading, StatCard } from "../components/das
 import { useApp } from "../context/useApp";
 import "../styles/overview-v2.css";
 import { MOCK_HOLDERS } from "../data/mockData";
-import { fmt } from "../lib/format";
+import { fmt, plural } from "../lib/format";
 import { GEO_SOURCE, MAP_LAYERS, WARDS } from "../lib/geo";
 
 export function OverviewPage() {
@@ -64,43 +64,47 @@ export function OverviewPage() {
     <div className="overview">
       {/* ------------------------------------------------ STAGE: city is the hero */}
       <section className="stage" aria-labelledby="overview-title">
-        <div className="stage__copy cmd-card">
-          <div className="cmd-card__top">
-            <span className="cmd-card__eyebrow mono">{d.hero.network}</span>
+        <div className="stage__copy hmi">
+          <div className="hmi__strip mono">
+            <span className="hmi__led" aria-hidden="true" />
+            {d.hero.network}
             <span className="demo-tag">{d.hero.demo}</span>
           </div>
-          <h1 id="overview-title" className="cmd-card__title">
-            {d.hero.titleB}
-          </h1>
-          <dl className="cmd-card__facts">
-            <div>
-              <dt className="mono">{d.hero.home}</dt>
-              <dd>{d.hero.homeName}</dd>
+          <div className="hmi__inner">
+            <h1 id="overview-title" className="hmi__title">
+              {d.hero.titleB}
+            </h1>
+            <dl className="hmi__readouts">
+              <div>
+                <dt className="mono">{d.hero.home}</dt>
+                <dd>{d.hero.homeName}</dd>
+              </div>
+              <div className={city.selection ? "is-sel" : ""}>
+                <dt className="mono">{d.hero.viewing}</dt>
+                <dd title={viewingLabel}>{viewingLabel}</dd>
+              </div>
+              <div>
+                <dt className="mono">{d.map.eyebrow}</dt>
+                <dd>
+                  {plural(kpis.unitsOnMap, d.map.unitOne, d.map.units)} · {plural(kpis.wardsCovered, d.map.wardOne, d.map.wards)}
+                </dd>
+              </div>
+            </dl>
+            <div className="hmi__ctas">
+              <button
+                type="button"
+                className="hmi__btn hmi__btn--go"
+                onClick={() => navigate(isFactory ? "/app/line-down" : "/app/requests")}
+              >
+                {isFactory ? <AlertTriangle size={14} /> : <Radio size={14} />}
+                {isFactory ? d.hero.ctaFactory : d.hero.ctaDealer}
+                {!isFactory && kpis.pendingRequests > 0 && <span className="btn-pill__count">{kpis.pendingRequests}</span>}
+              </button>
+              <button type="button" className="hmi__btn" onClick={() => navigate("/app/monitor")}>
+                <Activity size={14} />
+                {d.hero.ctaMonitor}
+              </button>
             </div>
-            <div>
-              <dt className="mono">{d.hero.viewing}</dt>
-              <dd className={city.selection ? "is-sel" : ""}>{viewingLabel}</dd>
-            </div>
-            <div>
-              <dt className="mono">{d.map.eyebrow}</dt>
-              <dd>{fmt(d.hero.unitsWards, { units: kpis.unitsOnMap, wards: kpis.wardsCovered })}</dd>
-            </div>
-          </dl>
-          <p className="cmd-card__body">{isFactory ? d.hero.bodyFactory : d.hero.bodyDealer}</p>
-          <div className="stage__ctas">
-            <button
-              type="button"
-              className="btn-pill btn-pill--primary"
-              onClick={() => navigate(isFactory ? "/app/line-down" : "/app/requests")}
-            >
-              {isFactory ? <AlertTriangle size={16} /> : <Radio size={16} />}
-              {isFactory ? d.hero.ctaFactory : d.hero.ctaDealer}
-              {!isFactory && kpis.pendingRequests > 0 && <span className="btn-pill__count">{kpis.pendingRequests}</span>}
-            </button>
-            <button type="button" className="btn-pill btn-pill--ghost" onClick={() => navigate("/app/monitor")}>
-              <Activity size={16} />
-              {d.hero.ctaMonitor}
-            </button>
           </div>
         </div>
 
