@@ -51,7 +51,7 @@ function DemoBadge({ text, title }) {
  * spare-parts network on top. Real geography (OpenStreetMap via OpenFreeMap tiles),
  * demo businesses and links — labelled as such.
  */
-export function NagpurNetworkMap() {
+export function NagpurNetworkMap({ siteTheme = "dark" }) {
   const { t } = useApp();
   const L = t.landingMap;
   const { units, links } = useMemo(() => buildLandingNetwork(), []);
@@ -68,16 +68,26 @@ export function NagpurNetworkMap() {
   const [clusterInfo, setClusterInfo] = useState(undefined);
   const [hover, setHover] = useState(null);
   const [mode, setMode] = useState("3d");
-  const [theme, setTheme] = useState("night");
+  const siteMapTheme = siteTheme === "light" ? "day" : "night";
+  const [theme, setTheme] = useState(siteMapTheme);
+  const [seenSiteTheme, setSeenSiteTheme] = useState(siteMapTheme);
+  if (seenSiteTheme !== siteMapTheme) {
+    // site theme changed: follow it (the map's own toggle can still override afterwards)
+    setSeenSiteTheme(siteMapTheme);
+    setTheme(siteMapTheme);
+  }
   const [imagery, setImagery] = useState("street");
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
   const [legendOpen, setLegendOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [engineState, setEngineState] = useState(null);
+  useEffect(() => {
+    engineState?.setTheme(theme);
+  }, [engineState, theme]);
   const offline = status === "offline";
 
   useLayoutEffect(() => {
-    latest.current = { L };
+    latest.current = { L, theme };
   });
 
   // Mount the map only when the section approaches the viewport (keeps the landing fast).
@@ -113,6 +123,7 @@ export function NagpurNetworkMap() {
         try {
           engine = new MapEngine(hostRef.current, {
             cooperative: true,
+            theme: latest.current.theme,
             onSelect: (s) => selectRef.current(s),
             onHover: (h) => setHover(h),
             onModeChange: (m) => setMode(m),
@@ -421,7 +432,6 @@ export function NagpurNetworkMap() {
               onClick={() => {
                 const v = theme === "night" ? "day" : "night";
                 setTheme(v);
-                e?.setTheme(v);
               }}
               disabled={!e}
               aria-label={theme === "night" ? L.day : L.night}
